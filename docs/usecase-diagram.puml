@@ -1,0 +1,92 @@
+@startuml UseCase_GitHub
+
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam usecase {
+    BackgroundColor #F0F8FF
+    BorderColor #4078C0
+    ArrowColor #333333
+}
+
+title UseCase-диаграмма тестируемого сайта GitHub
+
+actor "Гость\n(Незарегистрированный\nпользователь)" as Guest
+actor "Зарегистрированный\nпользователь" as User
+actor "Владелец\nрепозитория" as Owner
+
+rectangle "GitHub" {
+
+    ' --- Аутентификация ---
+    usecase "Регистрация" as UC_Register
+    usecase "Авторизация" as UC_Login
+    usecase "Выход из аккаунта" as UC_Logout
+
+    ' --- Просмотр (доступно всем) ---
+    usecase "Просмотр репозитория" as UC_ViewRepo
+    usecase "Просмотр кода" as UC_ViewCode
+    usecase "Поиск репозиториев\nи пользователей" as UC_Search
+    usecase "Просмотр профиля\nпользователя" as UC_ViewProfile
+    usecase "Просмотр Issues" as UC_ViewIssues
+    usecase "Просмотр\nPull Requests" as UC_ViewPR
+
+    ' --- Действия зарегистрированного пользователя ---
+    usecase "Создание репозитория" as UC_CreateRepo
+    usecase "Форк репозитория" as UC_Fork
+    usecase "Клонирование\nрепозитория" as UC_Clone
+    usecase "Создание Issue" as UC_CreateIssue
+    usecase "Создание\nPull Request" as UC_CreatePR
+    usecase "Комментирование" as UC_Comment
+    usecase "Постановка Star" as UC_Star
+    usecase "Редактирование\nпрофиля" as UC_EditProfile
+    usecase "Создание/редактирование\nфайлов" as UC_EditFiles
+
+    ' --- Действия владельца ---
+    usecase "Управление настройками\nрепозитория" as UC_RepoSettings
+    usecase "Управление\nучастниками" as UC_ManageCollabs
+    usecase "Управление ветками" as UC_ManageBranches
+    usecase "Слияние\nPull Request" as UC_MergePR
+    usecase "Удаление репозитория" as UC_DeleteRepo
+
+    ' === Связи Гостя ===
+    Guest --> UC_Register
+    Guest --> UC_ViewRepo
+    Guest --> UC_ViewCode
+    Guest --> UC_Search
+    Guest --> UC_ViewProfile
+    Guest --> UC_ViewIssues
+    Guest --> UC_ViewPR
+    Guest --> UC_Login
+
+    ' === Связи зарегистрированного пользователя ===
+    User --> UC_Logout
+    User --> UC_CreateRepo
+    User --> UC_Fork
+    User --> UC_Clone
+    User --> UC_CreateIssue
+    User --> UC_CreatePR
+    User --> UC_Comment
+    User --> UC_Star
+    User --> UC_EditProfile
+    User --> UC_EditFiles
+
+    ' === Связи владельца ===
+    Owner --> UC_RepoSettings
+    Owner --> UC_ManageCollabs
+    Owner --> UC_ManageBranches
+    Owner --> UC_MergePR
+    Owner --> UC_DeleteRepo
+
+    ' === Наследование акторов ===
+    Guest <|-- User : extends
+    User <|-- Owner : extends
+
+    ' === Include / Extend ===
+    UC_CreatePR ..> UC_ViewCode : <<include>>
+    UC_MergePR ..> UC_CreatePR : <<include>>
+    UC_CreateIssue ..> UC_ViewRepo : <<include>>
+    UC_Fork ..> UC_ViewRepo : <<include>>
+    UC_Login ..> UC_Register : <<extend>>
+}
+
+@enduml
