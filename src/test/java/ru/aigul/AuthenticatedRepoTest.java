@@ -110,61 +110,69 @@ public class AuthenticatedRepoTest extends AuthenticatedBaseTest {
         assertNotNull(closedIssue, "Closed issue should appear in closed issues list");
     }
 
-//    @ParameterizedTest(name = "[{0}]")
-//    @MethodSource("browsers")
-//    @DisplayName("Scenario 3: Create repo → Create branch via file edit → Open PR → Review PR tabs")
-//    // не могу создать пр
-//    void testScenario_branchAndPullRequest(String browser) throws Exception {
-//        initBrowser(browser);
-//
-//        createPrivateRepoWithReadme();
-//
-//        // Wait for GitHub to finish initializing the main branch with the README
-//        // before navigating to the edit URL (otherwise GitHub returns 404)
-//        openPage("/" + username + "/" + repoName);
-//        new RepoPage().getReadmeContent();
-//
-//        openPage("/" + username + "/" + repoName + "/edit/main/README.md");
-//        FileEditorPage editor = new FileEditorPage();
-//        WebElement editArea = editor.getEditor();
-//        editArea.click();
-//        editArea.sendKeys(Keys.END);
-//        editArea.sendKeys(Keys.ENTER, "Updated from automated test");
-//
-//        CommitDialogPage dialog = editor.clickCommitButton();
-//        dialog.waitForLoad();
-//        dialog.selectNewBranch();
-//        dialog.clickPropose();
-//
-//        String currentUrl = getDriver().getCurrentUrl();
-//        System.out.println("After commit, redirected to: " + currentUrl);
-//
-//        if (currentUrl.contains("/compare/")) {
-//            System.out.println("On compare page - verifying compare page elements");
-//            ComparePage comparePage = new ComparePage();
-//            System.out.println("Merge status visible: " + comparePage.getMergeStatus().getText());
-//            System.out.println("Commit info visible: " + comparePage.getCommitInfo().getText());
-//            System.out.println("Test completed successfully (PR creation skipped due to GitHub antibot protection)");
-//            return;
-//        }
-//
-//        System.out.println("On PR page - continuing with verification");
-//        PullRequestPage prPage = new PullRequestPage();
-//        prPage.waitForLoad();
-//
-//        assertNotNull(prPage.getTitle(), "PR page should display a title");
-//        assertTrue(prPage.getOpenState().isDisplayed(), "PR should be in Open state");
-//        assertTrue(prPage.getCommitsTab().isDisplayed(), "PR should have a Commits tab");
-//
-//        WebElement filesTab = prPage.getFilesTab();
-//        assertTrue(filesTab.isDisplayed(), "PR should have a Files changed tab");
-//        prPage.clickFilesTab();
-//        assertTrue(prPage.getDiff().isDisplayed(), "Files changed tab should show a diff");
-//
-//        openPage("/" + username + "/" + repoName + "/pull/1");
-//        prPage = new PullRequestPage();
-//        prPage.closePR();
-//    }
+    @ParameterizedTest(name = "[{0}]")
+    @MethodSource("browsers")
+    @DisplayName("Scenario 3: Star a public repo → verify it appears in profile stars tab")
+    void testScenario_starRepository(String browser) throws Exception {
+        initBrowser(browser);
+
+        String targetRepo = "octocat/Hello-World";
+
+        openPage("/" + targetRepo);
+        RepoPage repoPage = new RepoPage();
+
+        if (repoPage.isStarred()) {
+            repoPage.clickUnstar();
+        }
+
+        repoPage.clickStar();
+
+        openPage("/" + username + "?tab=stars");
+        ProfilePage profilePage = new ProfilePage();
+        List<WebElement> starredLinks = profilePage.getStarredRepoLinks();
+        boolean found = starredLinks.stream()
+                .anyMatch(el -> {
+                    String href = el.getAttribute("href");
+                    return href != null && href.contains(targetRepo);
+                });
+        assertTrue(found, "Starred repo '" + targetRepo + "' should appear in profile stars tab");
+
+        // Cleanup
+        openPage("/" + targetRepo);
+        new RepoPage().clickUnstar();
+    }
+
+    @ParameterizedTest(name = "[{0}]")
+    @MethodSource("browsers")
+    @DisplayName("Scenario 4: Fork a public repo → verify fork is created")
+    void testScenario_forkRepository(String browser) throws Exception {
+        initBrowser(browser);
+
+        String sourceRepo = "octocat/Hello-World";
+        String forkName = "Hello-World";
+
+        openPage("/" + sourceRepo + "/fork");
+        ForkPage forkPage = new ForkPage();
+
+        if (forkPage.isAlreadyForked()) {
+            // Fork already exists — navigate to it directly
+            openPage("/" + username + "/" + forkName);
+        } else {
+            forkPage.clickCreateFork();
+            // Fork creation can take time on GitHub's side
+            new org.openqa.selenium.support.ui.WebDriverWait(getDriver(), java.time.Duration.ofSeconds(60))
+                    .until(ExpectedConditions.urlContains("/" + username + "/" + forkName));
+        }
+
+        String currentUrl = getDriver().getCurrentUrl();
+        assertTrue(currentUrl.contains(username + "/" + forkName),
+                "Should be on the forked repo page");
+
+        RepoPage forkedRepoPage = new RepoPage();
+        assertTrue(forkedRepoPage.isFork(sourceRepo),
+                "Forked repo page should contain reference to source repo");
+    }
+
 
     private void createPrivateRepoWithReadme() {
         openPage("/new");

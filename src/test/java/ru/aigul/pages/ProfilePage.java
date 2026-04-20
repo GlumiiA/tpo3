@@ -18,6 +18,10 @@ public class ProfilePage extends BasePage {
     private static final By ACTIVITY_SECTION = By.xpath(
             "//div[contains(@class,'contribution')] | //h2[contains(text(),'Contribution')]"
             + " | //*[contains(@class,'js-yearly-contributions')]");
+    private static final By STARRED_REPO_LINKS = By.xpath(
+            "//div[@id='user-starred-repos']//h3//a"
+            + " | //article//h3//a"
+            + " | //div[contains(@class,'col-12')]//h3//a");
 
     public WebElement getProfileName() {
         return getWait().until(ExpectedConditions.presenceOfElementLocated(PROFILE_NAME));
@@ -34,6 +38,10 @@ public class ProfilePage extends BasePage {
     public void clickReposTab() {
         getWait().until(ExpectedConditions.elementToBeClickable(REPOS_TAB)).click();
         getWait().until(ExpectedConditions.urlContains("tab=repositories"));
+    }
+
+    public List<WebElement> getStarredRepoLinks() {
+        return getWait().until(ExpectedConditions.presenceOfAllElementsLocatedBy(STARRED_REPO_LINKS));
     }
 
     public List<WebElement> getRepoList(String username) {
