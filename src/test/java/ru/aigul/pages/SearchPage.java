@@ -33,10 +33,10 @@ public class SearchPage extends BasePage {
             "//a[contains(@href,'/issues/') and not(contains(@href,'/issues/new'))"
             + " and not(contains(@href,'/issues/labels'))"
             + " and not(contains(@href,'/issues/milestones'))]");
-    private static final By ISSUE_OPEN_ICONS = By.cssSelector(
-            "svg[class*='octicon-issue-opened']");
-    private static final By ISSUE_CLOSED_ICONS = By.cssSelector(
-            "svg[class*='octicon-issue-closed'], svg[class*='octicon-skip']");
+    private static final By ISSUE_OPEN_ICONS = By.xpath(
+            "//*[local-name()='svg' and contains(@class,'octicon-issue-opened')]");
+    private static final By ISSUE_CLOSED_ICONS = By.xpath(
+            "//*[local-name()='svg' and (contains(@class,'octicon-issue-closed') or contains(@class,'octicon-skip'))]");
 
     public List<WebElement> getRepoLinks() {
         return getWait().until(ExpectedConditions.presenceOfAllElementsLocatedBy(REPO_LINKS));
@@ -50,11 +50,8 @@ public class SearchPage extends BasePage {
     // ── Language filter ──────────────────────────────────────────────────────
 
     public void clickLanguageFilter(String language) {
-        By locator = By.xpath(
-                "//a[contains(@href,'language%3A" + language + "')]"
-                + " | //a[.//div[contains(@class,'prc-Truncate') and @title='" + language + "']]");
-        WebElement link = getWait().until(ExpectedConditions.presenceOfElementLocated(locator));
-        ((org.openqa.selenium.JavascriptExecutor) driver()).executeScript("arguments[0].click();", link);
+        By locator = By.xpath("//a[.//div[@title='" + language + "']]");
+        getWait().until(ExpectedConditions.elementToBeClickable(locator)).click();
         getWait().until(ExpectedConditions.urlContains(language));
     }
 

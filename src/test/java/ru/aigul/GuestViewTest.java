@@ -147,7 +147,6 @@ public class GuestViewTest extends BaseTest {
     @DisplayName("Scenario 6: Search repos -> Filter by language Go -> All visible results show Go")
     void testScenario_filterByLanguage(String browser) throws Exception {
         initBrowser(browser);
-
         openPage("/search?q=linux&type=repositories");
         SearchPage searchPage = new SearchPage();
         searchPage.clickLanguageFilter("Go");
