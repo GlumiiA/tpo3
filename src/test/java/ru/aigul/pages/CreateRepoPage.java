@@ -11,7 +11,7 @@ import java.util.List;
 public class CreateRepoPage extends BasePage {
 
     private static final By NAME_INPUT = By.xpath(
-            "//input[@id='repository-name-input' or @id='repository_name' or @name='repository[name]']");
+            "//input[@id='repository-name-input']");
     private static final By NAME_AVAILABLE = By.xpath(
             "//*[contains(@id,'RepoNameInput-is-available') or contains(text(),'is available')]"
             + " | //*[contains(@class,'is-autocheck-successful')]"

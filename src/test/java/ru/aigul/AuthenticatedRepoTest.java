@@ -137,7 +137,6 @@ public class AuthenticatedRepoTest extends AuthenticatedBaseTest {
                 });
         assertTrue(found, "Starred repo '" + targetRepo + "' should appear in profile stars tab");
 
-        // Cleanup
         openPage("/" + targetRepo);
         new RepoPage().clickUnstar();
     }
@@ -155,11 +154,9 @@ public class AuthenticatedRepoTest extends AuthenticatedBaseTest {
         ForkPage forkPage = new ForkPage();
 
         if (forkPage.isAlreadyForked()) {
-            // Fork already exists — navigate to it directly
             openPage("/" + username + "/" + forkName);
         } else {
             forkPage.clickCreateFork();
-            // Fork creation can take time on GitHub's side
             new org.openqa.selenium.support.ui.WebDriverWait(getDriver(), java.time.Duration.ofSeconds(60))
                     .until(ExpectedConditions.urlContains("/" + username + "/" + forkName));
         }

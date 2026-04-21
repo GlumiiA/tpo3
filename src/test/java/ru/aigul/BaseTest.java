@@ -32,7 +32,7 @@ public abstract class BaseTest {
         return BASE_URL;
     }
 
-    // Returns browsers to test: one specific browser if -Dbrowser=<name>, otherwise both.
+    // one browser -Dbrowser=<name>, otherwise both.
     static Stream<String> browsers() {
         String browser = System.getProperty("browser", "");
         if (!browser.isBlank()) {

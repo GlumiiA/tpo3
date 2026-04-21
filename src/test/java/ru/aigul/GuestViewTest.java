@@ -155,7 +155,6 @@ public class GuestViewTest extends BaseTest {
                 "URL should reflect the Go language filter");
 
         List<String> languages = searchPage.getResultLanguages();
-        // If language tags are visible in result cards, every one must say "Go"
         assumeFalse(languages.isEmpty(), "No language tags found in result cards — skipping language assertion");
         languages.forEach(lang ->
                 assertTrue(lang.equalsIgnoreCase("Go"),
@@ -191,7 +190,6 @@ public class GuestViewTest extends BaseTest {
     void testScenario_issueStateIcons(String browser) throws Exception {
         initBrowser(browser);
 
-        // Search for open issues — every result card should show the open-issue icon
         openPage("/search?q=linux+is%3Aopen&type=issues");
         SearchPage searchPage = new SearchPage();
 
@@ -199,7 +197,6 @@ public class GuestViewTest extends BaseTest {
         assertFalse(openIcons.isEmpty(),
                 "Open issues search should display 'issue-opened' icons (green circle with dot)");
 
-        // Search for closed issues — every result card should show the closed-issue icon
         openPage("/search?q=linux+is%3Aclosed&type=issues");
 
         List<WebElement> closedIcons = searchPage.getIssueClosedIcons();

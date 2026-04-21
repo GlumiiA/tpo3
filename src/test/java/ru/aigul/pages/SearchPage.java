@@ -15,20 +15,16 @@ public class SearchPage extends BasePage {
             "//h3//a[contains(@href, '/') and not(contains(@href, '/search'))"
             + " and not(contains(@href, '/features'))]");
 
-    // Each result card renders the language as <span aria-label="Go language">Go</span>.
-    // The space before "language" in the predicate prevents false matches.
     private static final By RESULT_LANGUAGE = By.xpath(
             "//span[contains(@aria-label,' language')]"
             + " | //span[@itemprop='programmingLanguage']");
 
-    // Star-count anchor: link to /stargazers is the most stable selector
     private static final By RESULT_STAR_ANCHORS = By.xpath(
             "//li//a[contains(@href,'/stargazers')]"
             + " | //article//a[contains(@href,'/stargazers')]"
             + " | //li//a[.//svg[contains(@class,'octicon-star')]]"
             + " | //article//a[.//svg[contains(@class,'octicon-star')]]");
 
-    // Issue-state icons on the issues search results page
     private static final By ISSUE_RESULT_LINKS = By.xpath(
             "//a[contains(@href,'/issues/') and not(contains(@href,'/issues/new'))"
             + " and not(contains(@href,'/issues/labels'))"
@@ -47,20 +43,12 @@ public class SearchPage extends BasePage {
                 By.xpath("//a[contains(@href,'/" + username + "')]")));
     }
 
-    // ── Language filter ──────────────────────────────────────────────────────
-
     public void clickLanguageFilter(String language) {
         By locator = By.xpath("//a[.//div[@title='" + language + "']]");
         getWait().until(ExpectedConditions.elementToBeClickable(locator)).click();
         getWait().until(ExpectedConditions.urlContains(language));
     }
 
-    /**
-     * Returns the language name for each visible result card.
-     * Reads the {@code title} attribute (full name before any truncation),
-     * falling back to text content. Returns an empty list if no language
-     * elements are present on the page (e.g. GitHub's DOM changed).
-     */
     public List<String> getResultLanguages() {
         try {
             return getWait().until(ExpectedConditions.presenceOfAllElementsLocatedBy(RESULT_LANGUAGE))
@@ -76,10 +64,8 @@ public class SearchPage extends BasePage {
         }
     }
 
-    // ── Sort by stars ─────────────────────────────────────────────────────────
 
     public void clickSortByStars() {
-        // Append sort params to the current search URL — more reliable than the dropdown UI
         String base = driver().getCurrentUrl()
                 .replaceAll("&s=[^&]*", "")
                 .replaceAll("&o=[^&]*", "");
